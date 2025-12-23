@@ -6,7 +6,7 @@
 
 /* Wrapper */
 
-	body.is-preload #wrapper:before {
+	body.is-preload #wrapper::before {
 		display: none;
 	}
 

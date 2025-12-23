@@ -1,0 +1,29 @@
+# Stage 1: Build and Test Stage (using Node.js)
+FROM node:slim AS build-stage
+
+# Set working directory inside the container
+WORKDIR /app
+
+# Copy only package.json first (this makes builds faster if code changes)
+COPY package.json ./
+
+# Install all the testing tools (eslint, htmlhint, stylelint, jest, etc.)
+RUN npm install
+
+# Now copy the rest of your app files
+COPY . .
+
+# Run linting (all HTML, CSS, and JS checks)
+RUN npm run lint
+
+# Run the unit tests (Jest)
+RUN npm run test
+
+# Stage 2: Final Web Server Stage (Nginx)
+FROM nginx:alpine
+
+# Copy the app files from the build-stage (only if tests passed!)
+COPY --from=build-stage /app /usr/share/nginx/html
+
+# Tell the world we're using port 80
+EXPOSE 80
